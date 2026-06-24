@@ -37,32 +37,15 @@ jobs:
       - name: 📦 Install Dependencies
         run: flutter pub get
 
-      # 5. Analisis kode (opsional tapi direkomendasikan)
-      - name: 🔍 Analyze Code
-        run: flutter analyze
-        continue-on-error: true  # Tidak gagal build meskipun ada warning
-
-      # 6. Build APK (debug – tidak butuh keystore)
-      - name: 🏗️ Build APK Debug
-        run: flutter build apk --debug --no-shrink
-
-      # 7. Upload APK sebagai Artifact (bisa didownload dari tab Actions)
-      - name: 📤 Upload APK Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: smartclock-debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          retention-days: 30  # APK tersimpan 30 hari
-
-      # 8. (Opsional) Build APK Release jika ingin produksi tanpa signing
+      # 6. Build APK Release (unsigned)
       - name: 🚀 Build APK Release (unsigned)
         run: flutter build apk --release --no-shrink
-        continue-on-error: true
 
+      # 7. Upload APK Release sebagai Artifact
       - name: 📤 Upload APK Release Artifact
         uses: actions/upload-artifact@v4
         with:
           name: smartclock-release-unsigned-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           retention-days: 30
-        continue-on-error: true
+
