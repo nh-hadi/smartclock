@@ -20,9 +20,9 @@ class CyberNavigationBar extends StatelessWidget {
         'activeIcon': Icons.access_time,
       },
       {
-        'label': 'Text',
-        'icon': Icons.add_outlined,
-        'activeIcon': Icons.add,
+        'label': 'Kontrol',
+        'icon': Icons.tune_outlined,
+        'activeIcon': Icons.tune_rounded,
       },
       {
         'label': 'Alarm',

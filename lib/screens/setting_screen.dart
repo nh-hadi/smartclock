@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import '../services/esp_api_service.dart';
 import '../services/esp_websocket_service.dart';
+import 'package:app_settings/app_settings.dart';
 
 class SettingScreen extends StatefulWidget {
   final EspApiService apiService;
   final EspWebsocketService websocketService;
+  final Function(String) onIpSaved;
 
   const SettingScreen({
     super.key,
     required this.apiService,
     required this.websocketService,
+    required this.onIpSaved,
   });
 
   @override
@@ -32,6 +35,20 @@ class _SettingScreenState extends State<SettingScreen> {
   final TextEditingController _apPassController = TextEditingController();
   final TextEditingController _staSsidController = TextEditingController();
   final TextEditingController _staPassController = TextEditingController();
+
+  @override
+  void initState() {
+    super.initState();
+  }
+
+  @override
+  void dispose() {
+    _apSsidController.dispose();
+    _apPassController.dispose();
+    _staSsidController.dispose();
+    _staPassController.dispose();
+    super.dispose();
+  }
 
   // Konfigurasi Tampilan (Rotasi) lokal
   bool _showTime = true;
@@ -85,8 +102,14 @@ class _SettingScreenState extends State<SettingScreen> {
         return Scaffold(
           backgroundColor: const Color(0xFF080616),
           body: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 12.0),
+            padding: const EdgeInsets.fromLTRB(16.0, 12.0, 16.0, 110.0),
             children: [
+              // -------------------------------------------------------------
+              // KONEKSI IP ESP (Terhubung / Tidak)
+              // -------------------------------------------------------------
+              _buildKoneksiEsp(terhubung),
+              const SizedBox(height: 16),
+
               // -------------------------------------------------------------
               // JUDUL PANEL TELEMETRI
               // -------------------------------------------------------------
@@ -106,7 +129,7 @@ class _SettingScreenState extends State<SettingScreen> {
                 mainAxisSpacing: 10,
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
-                childAspectRatio: 2.2,
+                childAspectRatio: 3.2, // lebih compact, tidak terlalu tinggi
                 children: [
                   // 1. WiFi Signal
                   _buildCardTelemetri(
@@ -120,10 +143,10 @@ class _SettingScreenState extends State<SettingScreen> {
                     nilai: internet ? 'ONLINE' : 'OFFLINE',
                     warnaNilai: internet ? const Color(0xFF00E5FF) : const Color(0xFFFF3B30),
                   ),
-                  // 3. IP Address
+                  // 3. Nama Host
                   _buildCardTelemetri(
-                    label: 'IP Address',
-                    nilai: ip,
+                    label: 'Nama Host',
+                    nilai: 'jam-digital.local',
                   ),
                   // 4. Terhubung Ke
                   _buildCardTelemetri(
@@ -241,6 +264,112 @@ class _SettingScreenState extends State<SettingScreen> {
   // HELPER WIDGETS
   // ---------------------------------------------------------------------------
 
+  // ── KONEKSI ESP: Status Terhubung + Tombol Hubungkan (ke Setelan Wifi) ───────
+  Widget _buildKoneksiEsp(bool terhubung) {
+    final ssid = _statusData['ssid'] ?? '-';
+
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
+      decoration: BoxDecoration(
+        color: const Color(0xFF151233),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(
+          color: terhubung
+              ? const Color(0xFF00E5FF).withOpacity(0.5)
+              : Colors.redAccent.withOpacity(0.4),
+          width: 1.2,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: terhubung
+                ? const Color(0xFF00E5FF).withOpacity(0.12)
+                : Colors.redAccent.withOpacity(0.08),
+            blurRadius: 18,
+            spreadRadius: 2,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Row(
+        children: [
+          // Lampu Status Bulat Berpendar
+          Container(
+            width: 8, height: 8,
+            decoration: BoxDecoration(
+              color: terhubung ? const Color(0xFF00E5FF) : Colors.redAccent,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                  color: terhubung
+                      ? const Color(0xFF00E5FF).withOpacity(0.6)
+                      : Colors.redAccent.withOpacity(0.6),
+                  blurRadius: 6, spreadRadius: 1,
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          // Label Status Terhubung / Tidak Terhubung
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(
+                  terhubung ? 'TERHUBUNG KE JAM' : 'TIDAK TERHUBUNG',
+                  style: TextStyle(
+                    fontSize: 10,
+                    fontWeight: FontWeight.w800,
+                    color: terhubung ? const Color(0xFF00E5FF) : Colors.redAccent,
+                    letterSpacing: 1.2,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  terhubung ? 'Wi-Fi: $ssid' : 'Sambungkan HP ke Wi-Fi jam digital',
+                  style: const TextStyle(
+                    fontSize: 10, 
+                    color: Color(0xFF8E9BB4),
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          // Tombol Hubungkan (Jika tidak terhubung)
+          if (!terhubung) ...[
+            const SizedBox(width: 8),
+            ElevatedButton(
+              onPressed: () {
+                try {
+                  AppSettings.openAppSettings(type: AppSettingsType.wifi);
+                } catch (e) {
+                  debugPrint('Gagal membuka setelan Wi-Fi: $e');
+                }
+              },
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF00E5FF),
+                foregroundColor: Colors.black,
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                elevation: 4,
+                shadowColor: const Color(0xFF00E5FF).withOpacity(0.4),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.wifi_rounded, size: 13, color: Colors.black),
+                  SizedBox(width: 4),
+                  Text('Hubungkan', style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold)),
+                ],
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+
   Widget _buildCardTelemetri({
     required String label,
     required String nilai,
@@ -253,9 +382,16 @@ class _SettingScreenState extends State<SettingScreen> {
         color: const Color(0xFF151233), // Biru gelap pekat
         borderRadius: BorderRadius.circular(20.0),
         border: Border.all(
-          color: const Color(0xFF00E5FF).withOpacity(0.12),
-          width: 1.0,
+          color: warnaNilai.withOpacity(0.2),
+          width: 1.2,
         ),
+        boxShadow: [
+          BoxShadow(
+            color: warnaNilai.withOpacity(0.04),
+            blurRadius: 10,
+            spreadRadius: 1,
+          ),
+        ],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -373,23 +509,29 @@ class _SettingScreenState extends State<SettingScreen> {
         height: 52.0,
         padding: const EdgeInsets.symmetric(horizontal: 16.0),
         decoration: BoxDecoration(
-          color: const Color(0xFF151233),
+          color: isOpen ? const Color(0xFF1B1842) : const Color(0xFF151233),
           borderRadius: BorderRadius.circular(20.0),
           border: Border.all(
             color: isOpen
-                ? const Color(0xFF00E5FF).withOpacity(0.4)
+                ? const Color(0xFF9035FF).withOpacity(0.6)
                 : const Color(0xFF00E5FF).withOpacity(0.12),
-            width: 1.0,
+            width: 1.2,
           ),
           boxShadow: isOpen
               ? [
                   BoxShadow(
-                    color: const Color(0xFF00E5FF).withOpacity(0.08),
-                    blurRadius: 8,
-                    spreadRadius: 1,
+                    color: const Color(0xFF9035FF).withOpacity(0.18),
+                    blurRadius: 14,
+                    spreadRadius: 2,
                   )
                 ]
-              : [],
+              : [
+                  const BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 4,
+                    offset: Offset(0, 2),
+                  )
+                ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -400,10 +542,10 @@ class _SettingScreenState extends State<SettingScreen> {
                 const SizedBox(width: 10),
                 Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11.5,
                     fontWeight: FontWeight.bold,
-                    color: Colors.white,
+                    color: isOpen ? const Color(0xFF00E5FF) : Colors.white,
                     letterSpacing: 0.5,
                   ),
                 ),
@@ -411,7 +553,7 @@ class _SettingScreenState extends State<SettingScreen> {
             ),
             Icon(
               isOpen ? Icons.keyboard_arrow_up : Icons.keyboard_arrow_down,
-              color: Colors.white70,
+              color: isOpen ? const Color(0xFF00E5FF) : Colors.white70,
               size: 20,
             ),
           ],

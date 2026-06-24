@@ -403,11 +403,11 @@ class _PresetScreenState extends State<PresetScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF12121E),
+      backgroundColor: const Color(0xFF080616),
       floatingActionButton: FloatingActionButton(
         onPressed: _buatPresetBaru,
-        backgroundColor: const Color(0xFFFF5722),
-        foregroundColor: Colors.white,
+        backgroundColor: const Color(0xFF00E5FF),
+        foregroundColor: Colors.black,
         child: const Icon(Icons.playlist_add, size: 28),
       ),
       body: StreamBuilder<Map<String, dynamic>>(
@@ -424,7 +424,7 @@ class _PresetScreenState extends State<PresetScreen> {
               // HEADER BANNER JIKA ADA PRESET AKTIF
               if (_presetSisaDurasi > 0)
                 Container(
-                  color: const Color(0xFF170D38),
+                  color: const Color(0xFF0D1530),
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                   child: Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -441,7 +441,7 @@ class _PresetScreenState extends State<PresetScreen> {
                       ),
                       TextButton(
                         onPressed: _batalPreset,
-                        child: const Text('BATAL', style: TextStyle(color: Color(0xFFFF5722), fontWeight: FontWeight.bold)),
+                        child: const Text('BATAL', style: TextStyle(color: Color(0xFF00E5FF), fontWeight: FontWeight.bold)),
                       )
                     ],
                   ),

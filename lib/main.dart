@@ -6,7 +6,6 @@ import 'services/esp_websocket_service.dart';
 import 'screens/home_screen.dart';
 import 'screens/control_screen.dart';
 import 'screens/alarm_screen.dart';
-import 'screens/preset_screen.dart';
 import 'screens/setting_screen.dart';
 import 'screens/about_screen.dart';
 import 'widgets/header_pill.dart';
@@ -27,15 +26,125 @@ class SmartClockApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         brightness: Brightness.dark,
-        primaryColor: const Color(0xFF00E5FF), // Cyan Neon
-        scaffoldBackgroundColor: const Color(0xFF080616), // Deep Dark Space Blue
-        colorScheme: const ColorScheme.dark(
-          primary: Color(0xFF00E5FF),
-          secondary: Color(0xFF9035FF), // Purple Cyber
-          surface: Color(0xFF151233), // Glass dark card base
-          background: Color(0xFF080616),
-        ),
         useMaterial3: true,
+        // ── Palet Warna Utama ──────────────────────────────────────
+        colorScheme: const ColorScheme.dark(
+          primary:      Color(0xFF00E5FF), // Cyan Neon
+          onPrimary:    Colors.black,
+          secondary:    Color(0xFF9035FF), // Purple Cyber
+          onSecondary:  Colors.white,
+          surface:      Color(0xFF151233), // Glass dark card base
+          onSurface:    Colors.white,
+          background:   Color(0xFF080616), // Deep Dark Space Blue
+          onBackground: Colors.white,
+          error:        Color(0xFFCF6679),
+          onError:      Colors.black,
+        ),
+        scaffoldBackgroundColor: const Color(0xFF080616),
+
+        // ── Card ───────────────────────────────────────────────────
+        cardTheme: CardThemeData(
+          color: const Color(0xFF151233),
+          elevation: 4,
+          shadowColor: Colors.black54,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+            side: BorderSide(color: const Color(0xFF00E5FF).withOpacity(0.12)),
+          ),
+        ),
+
+        // ── Dialog (AlertDialog) ───────────────────────────────────
+        dialogTheme: DialogThemeData(
+          backgroundColor: const Color(0xFF151233),
+          titleTextStyle: const TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.bold),
+          contentTextStyle: const TextStyle(color: Color(0xFF8E9BB4), fontSize: 14),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: const Color(0xFF00E5FF).withOpacity(0.18)),
+          ),
+        ),
+
+        // ── Input Field / TextField ────────────────────────────────
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: const Color(0xFF0A091A),
+          labelStyle: const TextStyle(color: Color(0xFF8E9BB4)),
+          hintStyle: const TextStyle(color: Color(0xFF8E9BB4)),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF2A2850)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF2A2850)),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFF00E5FF), width: 1.5),
+          ),
+        ),
+
+        // ── DropdownMenu / DropdownButton ──────────────────────────
+        dropdownMenuTheme: DropdownMenuThemeData(
+          menuStyle: MenuStyle(
+            backgroundColor: MaterialStateProperty.all(const Color(0xFF151233)),
+            shape: MaterialStateProperty.all(
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+          ),
+          inputDecorationTheme: const InputDecorationTheme(
+            fillColor: Color(0xFF0A091A),
+          ),
+        ),
+
+        // ── Switch ────────────────────────────────────────────────
+        switchTheme: SwitchThemeData(
+          thumbColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(MaterialState.selected)) return const Color(0xFF00E5FF);
+            return const Color(0xFF5A5A7A);
+          }),
+          trackColor: MaterialStateProperty.resolveWith((states) {
+            if (states.contains(MaterialState.selected)) return const Color(0xFF00E5FF).withOpacity(0.3);
+            return const Color(0xFF2A2850);
+          }),
+        ),
+
+        // ── Tombol Teks & Elevated ─────────────────────────────────
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(foregroundColor: const Color(0xFF00E5FF)),
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: const Color(0xFF00E5FF),
+            foregroundColor: Colors.black,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+          ),
+        ),
+
+        // ── SnackBar ───────────────────────────────────────────────
+        snackBarTheme: const SnackBarThemeData(
+          backgroundColor: Color(0xFF1E1C3A),
+          contentTextStyle: TextStyle(color: Colors.white),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.all(Radius.circular(12)),
+          ),
+          behavior: SnackBarBehavior.floating,
+        ),
+
+        // ── Divider ────────────────────────────────────────────────
+        dividerTheme: const DividerThemeData(
+          color: Color(0xFF2A2850),
+          thickness: 1,
+        ),
+
+        // ── ListTile ───────────────────────────────────────────────
+        listTileTheme: const ListTileThemeData(
+          iconColor: Color(0xFF00E5FF),
+          textColor: Colors.white,
+        ),
+
+        // ── Icon ───────────────────────────────────────────────────
+        iconTheme: const IconThemeData(color: Color(0xFF00E5FF)),
       ),
       home: const MainLayout(),
     );
@@ -126,12 +235,10 @@ class _MainLayoutState extends State<MainLayout> {
 
   @override
   Widget build(BuildContext context) {
-    // List halaman berdasarkan indeks navigasi bawah
+    // List halaman berdasarkan indeks navigasi bawah (5 menu)
     final List<Widget> halaman = [
       HomeScreen(
         websocketService: _websocketService,
-        espIp: _espIp,
-        onIpSaved: _simpanIpBaru,
       ),
       ControlScreen(
         apiService: _apiService,
@@ -144,24 +251,27 @@ class _MainLayoutState extends State<MainLayout> {
       SettingScreen(
         apiService: _apiService,
         websocketService: _websocketService,
+        onIpSaved: _simpanIpBaru,
       ),
-      AboutScreen(),
-      PresetScreen(
-        apiService: _apiService,
-        websocketService: _websocketService,
-      ),
+      const AboutScreen(),
     ];
+
+    // Hitung tinggi header secara dinamis mengikuti status bar HP
+    final double statusBarHeight = MediaQuery.of(context).padding.top;
+    // Header pill: 48 tinggi + 6 margin atas + 3 rainbow bar + 3 margin = ~60px
+    // Tambah 8px buffer agar tidak terpotong
+    final double headerHeight = statusBarHeight + 68.0;
 
     return Scaffold(
       appBar: null, // Sembunyikan AppBar standar karena kita memakai HeaderPillWidget melayang
       body: Stack(
         children: [
-          // Content screen digeser ke bawah agar tidak tertutup header pill, dan beri padding bawah agar tidak tertutup navigasi melayang
+          // Content screen digeser ke bawah dinamis sesuai tinggi header + status bar
           Padding(
-            padding: const EdgeInsets.only(top: 72.0),
+            padding: EdgeInsets.only(top: headerHeight),
             child: halaman[_currentIndex],
           ),
-          // Header Pill melayang di atas
+          // Header Pill melayang di atas — dibungkus SafeArea agar tidak tertutup notch
           Positioned(
             top: 0,
             left: 0,
@@ -179,13 +289,16 @@ class _MainLayoutState extends State<MainLayout> {
             bottom: 0,
             left: 0,
             right: 0,
-            child: CyberNavigationBar(
-              currentIndex: _currentIndex,
-              onTap: (index) {
-                setState(() {
-                  _currentIndex = index;
-                });
-              },
+            child: SafeArea(
+              top: false,
+              child: CyberNavigationBar(
+                currentIndex: _currentIndex,
+                onTap: (index) {
+                  setState(() {
+                    _currentIndex = index;
+                  });
+                },
+              ),
             ),
           ),
         ],

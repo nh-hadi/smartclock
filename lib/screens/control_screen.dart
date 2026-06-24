@@ -3,10 +3,12 @@ import 'package:flutter/material.dart';
 import '../services/esp_api_service.dart';
 import '../services/esp_websocket_service.dart';
 
-// ─── Konstanta Tema (sama dengan AlarmScreen) ───────────────
-const Color _kPrimary    = Color(0xFF5B5BD6); // ungu indigo
-const Color _kPrimaryLt  = Color(0xFFEEEEFF); // latar muda
-const Color _kBg         = Color(0xFFF0F0FA); // background layar
+// ─── Konstanta Tema Dark Blue (sama dengan SettingScreen) ───────────────
+const Color _kPrimary    = Color(0xFF00E5FF); // Cyan Neon
+const Color _kSecondary  = Color(0xFF9035FF); // Purple Cyber
+const Color _kBg         = Color(0xFF080616); // Deep Dark Space Blue
+const Color _kCard       = Color(0xFF151233); // Glass dark card base
+const Color _kCardBorder = Color(0xFF00E5FF); // Cyan border
 
 class ControlScreen extends StatefulWidget {
   final EspApiService apiService;
@@ -24,7 +26,7 @@ class ControlScreen extends StatefulWidget {
 
 class _ControlScreenState extends State<ControlScreen> {
   // ─── Warna aktif ───────────────────────────────────────────
-  int _r = 131, _g = 0, _b = 254; // default #8300FE
+  int _r = 255, _g = 255, _b = 255; // default putih = marker di tengah lingkaran
 
   // ─── Daftar efek dari ESP ───────────────────────────────────
   List<String> _daftarEfek = [];
@@ -148,15 +150,15 @@ class _ControlScreenState extends State<ControlScreen> {
                             style: const TextStyle(
                               fontSize: 18,
                               fontWeight: FontWeight.w800,
-                              color: Colors.black87,
+                              color: Color(0xFF00E5FF),
                               fontFamily: 'monospace',
                             ),
                           ),
-                          Text(
+                          const Text(
                             'RGB Active Color',
                             style: TextStyle(
                               fontSize: 11,
-                              color: Colors.grey[500],
+                              color: Color(0xFF8E9BB4),
                             ),
                           ),
                         ],
@@ -179,7 +181,7 @@ class _ControlScreenState extends State<ControlScreen> {
                           const Icon(Icons.tune_rounded, color: _kPrimary, size: 18),
                           const SizedBox(width: 8),
                           const Text('Mode & Efek',
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.black87)),
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
                         ]),
                         // Toggle Live Preview
                         GestureDetector(
@@ -187,15 +189,19 @@ class _ControlScreenState extends State<ControlScreen> {
                           child: Container(
                             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
                             decoration: BoxDecoration(
-                              color: _livePreview ? _kPrimary : Colors.grey[200],
+                              color: _livePreview ? _kPrimary.withOpacity(0.2) : const Color(0xFF0A091A),
                               borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: _livePreview ? _kPrimary : const Color(0xFF2A2850),
+                                width: 1,
+                              ),
                             ),
                             child: Text(
                               _livePreview ? 'LIVE PREVIEW: ON' : 'LIVE PREVIEW: OFF',
                               style: TextStyle(
                                 fontSize: 9,
                                 fontWeight: FontWeight.w800,
-                                color: _livePreview ? Colors.white : Colors.grey[600],
+                                color: _livePreview ? _kPrimary : const Color(0xFF8E9BB4),
                                 letterSpacing: 0.5,
                               ),
                             ),
@@ -239,13 +245,14 @@ class _ControlScreenState extends State<ControlScreen> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
                       decoration: BoxDecoration(
-                        color: _kPrimaryLt,
+                        color: const Color(0xFF0A091A),
                         borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: const Color(0xFF2A2850)),
                       ),
                       child: TextFormField(
                         initialValue: _durasi.toString(),
                         keyboardType: TextInputType.number,
-                        style: const TextStyle(fontSize: 14, color: Colors.black87),
+                        style: const TextStyle(fontSize: 14, color: Colors.white),
                         decoration: const InputDecoration(border: InputBorder.none),
                         onChanged: (v) {
                           final val = int.tryParse(v);
@@ -261,13 +268,13 @@ class _ControlScreenState extends State<ControlScreen> {
                       height: 50,
                       child: DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: const LinearGradient(
-                            colors: [Color(0xFF7C6FFF), Color(0xFF5B5BD6)],
+                          gradient: LinearGradient(
+                            colors: [_kSecondary, _kPrimary.withOpacity(0.8)],
                           ),
                           borderRadius: BorderRadius.circular(14),
                           boxShadow: [
                             BoxShadow(
-                              color: _kPrimary.withValues(alpha: 0.35),
+                              color: _kPrimary.withValues(alpha: 0.25),
                               blurRadius: 12, offset: const Offset(0, 4),
                             ),
                           ],
@@ -299,7 +306,7 @@ class _ControlScreenState extends State<ControlScreen> {
                       const Icon(Icons.queue_music_rounded, color: _kPrimary, size: 18),
                       const SizedBox(width: 8),
                       const Text('Antrian Animasi',
-                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.black87)),
+                          style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: Colors.white)),
                     ]),
                     const SizedBox(height: 12),
                     if (_antrian.isEmpty)
@@ -308,7 +315,7 @@ class _ControlScreenState extends State<ControlScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 16),
                           child: Text(
                             'Belum ada mode yang ditambahkan.',
-                            style: TextStyle(fontSize: 13, color: Colors.grey[400]),
+                            style: TextStyle(fontSize: 13, color: Colors.grey[600]),
                           ),
                         ),
                       )
@@ -319,8 +326,9 @@ class _ControlScreenState extends State<ControlScreen> {
                           margin: const EdgeInsets.only(bottom: 8),
                           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                           decoration: BoxDecoration(
-                            color: _kPrimaryLt,
+                            color: const Color(0xFF0A091A),
                             borderRadius: BorderRadius.circular(12),
+                            border: Border.all(color: const Color(0xFF2A2850)),
                           ),
                           child: Row(
                             children: [
@@ -329,6 +337,12 @@ class _ControlScreenState extends State<ControlScreen> {
                                 decoration: BoxDecoration(
                                   color: item['warna'] as Color,
                                   shape: BoxShape.circle,
+                                  boxShadow: [
+                                    BoxShadow(
+                                      color: (item['warna'] as Color).withOpacity(0.4),
+                                      blurRadius: 6,
+                                    ),
+                                  ],
                                 ),
                               ),
                               const SizedBox(width: 12),
@@ -336,9 +350,9 @@ class _ControlScreenState extends State<ControlScreen> {
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(item['efek'], style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13)),
+                                    Text(item['efek'], style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: Colors.white)),
                                     Text('${item['target']} • ${item['durasi']}s',
-                                        style: TextStyle(fontSize: 11, color: Colors.grey[500])),
+                                        style: const TextStyle(fontSize: 11, color: Color(0xFF8E9BB4))),
                                   ],
                                 ),
                               ),
@@ -360,15 +374,16 @@ class _ControlScreenState extends State<ControlScreen> {
     );
   }
 
-  // ─── Helper: card container ───────────────────────────────
+  // ─── Helper: card container dark ──────────────────────────
   Widget _buildKartu({required Widget child}) {
     return Container(
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: _kCard,
         borderRadius: BorderRadius.circular(24),
+        border: Border.all(color: _kCardBorder.withOpacity(0.15)),
         boxShadow: [
           BoxShadow(
-            color: _kPrimary.withValues(alpha: 0.08),
+            color: _kPrimary.withValues(alpha: 0.05),
             blurRadius: 16, offset: const Offset(0, 4),
           ),
         ],
@@ -384,12 +399,12 @@ class _ControlScreenState extends State<ControlScreen> {
       teks,
       style: const TextStyle(
         fontSize: 10, fontWeight: FontWeight.w800,
-        color: Color(0xFF8888BB), letterSpacing: 1.4,
+        color: Color(0xFF00E5FF), letterSpacing: 1.4,
       ),
     );
   }
 
-  // ─── Helper: dropdown styled ──────────────────────────────
+  // ─── Helper: dropdown styled dark ─────────────────────────
   Widget _buildDropdown({
     IconData? prefixIcon,
     required int value,
@@ -399,8 +414,9 @@ class _ControlScreenState extends State<ControlScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 2),
       decoration: BoxDecoration(
-        color: _kPrimaryLt,
+        color: const Color(0xFF0A091A),
         borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFF2A2850)),
       ),
       child: Row(
         children: [
@@ -413,9 +429,12 @@ class _ControlScreenState extends State<ControlScreen> {
               child: DropdownButton<int>(
                 value: value,
                 isExpanded: true,
-                dropdownColor: Colors.white,
+                dropdownColor: const Color(0xFF151233),
+                // Paksa background item list juga dark
+                menuMaxHeight: 300,
+                borderRadius: BorderRadius.circular(12),
                 icon: const Icon(Icons.keyboard_arrow_down_rounded, color: _kPrimary),
-                style: const TextStyle(fontSize: 13, color: Colors.black87),
+                style: const TextStyle(fontSize: 13, color: Colors.white),
                 items: items,
                 onChanged: onChanged,
               ),
@@ -487,15 +506,19 @@ class _NixieColorWheelState extends State<NixieColorWheel> {
       builder: (context, constraints) {
         final size = Size(constraints.maxWidth, 240);
         if (!_initialized) _hitungPosisiDariWarna(size);
-        return GestureDetector(
-          onPanDown: (d) => _prosesSentuhan(d.localPosition, size),
-          onPanUpdate: (d) => _prosesSentuhan(d.localPosition, size),
-          child: CustomPaint(
-            size: size,
-            painter: ColorWheelPainter(
-              radius: _radius,
-              posisiMarker: _posisiMarker,
-              warnaAktif: Color.fromARGB(255, widget.r, widget.g, widget.b),
+        return Container(
+          // Background eksplisit dark agar CustomPaint tidak override putih
+          color: const Color(0xFF151233),
+          child: GestureDetector(
+            onPanDown: (d) => _prosesSentuhan(d.localPosition, size),
+            onPanUpdate: (d) => _prosesSentuhan(d.localPosition, size),
+            child: CustomPaint(
+              size: size,
+              painter: ColorWheelPainter(
+                radius: _radius,
+                posisiMarker: _posisiMarker,
+                warnaAktif: Color.fromARGB(255, widget.r, widget.g, widget.b),
+              ),
             ),
           ),
         );
@@ -519,6 +542,12 @@ class ColorWheelPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final center = Offset(size.width / 2, size.height / 2);
     final rect = Rect.fromCircle(center: center, radius: radius);
+
+    // 0. Background canvas dark — ini krusial agar tidak putih
+    canvas.drawRect(
+      Rect.fromLTWH(0, 0, size.width, size.height),
+      Paint()..color = const Color(0xFF151233),
+    );
 
     // 1. Sweep gradient HSV
     final sweepPaint = Paint()
